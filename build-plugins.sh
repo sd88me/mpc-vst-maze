@@ -23,6 +23,8 @@ check_glibc() {   # <so>: refuse an arm32 build the Force cannot load
 skins() {   # <plugin dir> <folder>
   if [ -f tools/make_tui.py ]; then python3 tools/make_tui.py "$(basename "$1")" >/dev/null; fi
   if [ -d "$1/skins" ]; then mkdir -p "$2/Plugin Skins"; cp -r "$1/skins/." "$2/Plugin Skins/"; fi
+  # Sounds mode tile + Track Edit icon (MPC Plugin SDK 1.2, docs/plugin-images.md): <plugin>/browser_images/ -> Plugin Skins/browser_images/
+  if [ -d "$1/browser_images" ]; then mkdir -p "$2/Plugin Skins/browser_images"; cp "$1"/browser_images/*.png "$2/Plugin Skins/browser_images/"; fi
 }
 manifest() {   # <plugin dir> <folder> <name> <uid> <slug>
   python3 - "$@" <<'PY'
