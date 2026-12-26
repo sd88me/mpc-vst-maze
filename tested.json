@@ -9,5 +9,6 @@
   {"id": "maze-sequencer", "version": "1.0.8", "device": "Akai Force", "firmware": "MPC OS 3.9.1", "date": "2026-11-12", "note": "Maze Sequencer."},
   {"id": "maze-sequencer", "version": "1.0.8", "device": "MPC Live III (Gen2)", "firmware": "MPC OS 3.10", "date": "2026-11-12", "note": "Maze Sequencer."},
   {"id": "maze-voice", "version": "2.0.1", "device": "Akai MPC Live III (Gen2)", "firmware": "3.10", "date": "2026-11-24", "note": "Maze Voice. Release zip installed on the unit from the draft release; loads, skin and sound checked."},
-  {"id": "maze-sequencer", "version": "2.0.1", "device": "Akai MPC Live III (Gen2)", "firmware": "3.10", "date": "2026-11-24", "note": "Maze Sequencer. Release zip installed on the unit from the draft release; loads, skin and sound checked."}
+  {"id": "maze-sequencer", "version": "2.0.1", "device": "Akai MPC Live III (Gen2)", "firmware": "3.10", "date": "2026-11-24", "note": "Maze Sequencer. Release zip installed on the unit from the draft release; loads, skin and sound checked."},
+  {"id": "maze-sequencer", "version": "2.0.3", "device": "Akai MPC Live III (Gen2)", "firmware": "3.11", "date": "2026-12-26", "note": "Maze Sequencer. Release zip installed on the unit; loop restarts stay in time (a one-step shift at some tempos is fixed)."}
 ]
