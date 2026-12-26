@@ -111,6 +111,15 @@ int main() {
     pulse_grid(loop4, true, 1e-6, "reported loop");
     pulse_grid(loop4j, true, 0.001, "reported loop, jittered ppq");
     pulse_grid(loop4, false, 1e-6, "unreported loop");
+    // MPC Live III (OS 3.11) reports a 4-bar loop's end a hair past the bar line (16.000020 at 138 BPM / 44.1 kHz, issue #26): the pulse
+    // ON the loop end (384) and the loop start's pulse (0) are the same step, so they must not both be sent. Host wraps on a block boundary.
+    for (double bpm : {125.0, 130.0, 133.0, 138.0, 138.1, 142.0}) {
+        TransportGrid g; struct E { long both = 0, last = -1; void start() {} void stop() {} void songpos(long) {} void pulse(long m) { if (last == 384 && m == 0) both++; last = m; } } e;
+        double blk = 128 * bpm / (60.0 * sr), ph = 0;
+        for (long k = 0; k < 40000; k++) { if (ph >= 16.00002) ph -= 16.0; g.block(e, true, ph, bpm, sr, 128, 0.0, 16.00002); ph += blk; }
+        CHECK(e.both == 0, "%.1f BPM: loop end 16.00002 sent pulse 384 and then 0, %ld times (a step twice)", bpm, e.both);
+    }
+    printf("loop end reported a hair past the bar line: checked\n");
     int lurch_bad = 0; for (long T = 1000; T < 1060; T++) { TransportGrid g; struct E { std::vector<long> v; void start() {} void stop() {} void songpos(long) {} void pulse(long m) { v.push_back(m); } } e;
       double ph = 0; bool ok = true;   // tempo change: ppq steps back ~0.07 beat, crawls, lurches ahead; no pulse may repeat or go backwards
       for (long k = 0; k < 6000; k++) {

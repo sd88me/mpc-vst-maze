@@ -170,6 +170,8 @@ typedef struct {
     int   pad_semis;
     int   running, suspended;
     long  pulse;
+    long  last_step_pulse; /* MPC-VST-ONLY: pulse of the last step taken, -1 = none. A step pulse delivered twice at a loop
+                              wrap (song_pulse rewinds `pulse` to the same number) must not step `play` twice. */
 
 #ifdef MAZE_LFO
     lfo_t  lfo[2];
@@ -264,7 +266,7 @@ static void flush_offs(maze_t *L){
     for (int i=0;i<2;i++){ seq_t *q=&L->s[i]; if(q->note_active && L->pulse>=q->off_pulse) seq_note_off(L,q); }
 }
 static void transport_reset(maze_t *L){
-    L->pulse=0;
+    L->pulse=0; L->last_step_pulse=-1;
     L->s[0].play=-1; L->s[1].play=-1;
     L->s[0].reset_ctr=0; L->s[1].reset_ctr=0;
 }
@@ -445,7 +447,7 @@ static void *maze_create(const char *module_dir, const char *json_defaults){
     maze_load_state(L);                        /* one-time load (like tb3po) */
 #endif
 
-    L->running=0; L->suspended=0; L->pulse=0;
+    L->running=0; L->suspended=0; L->pulse=0; L->last_step_pulse=-1;
 
     L->state_thread_stop=0; L->state_dirty=0;
 #ifndef MAZE_VST
@@ -485,7 +487,8 @@ static void maze_on_midi(void *inst, const uint8_t *msg, int len, int source){
         float lfoOff[LFO_NDEST];
         lfo_advance(L,lfoOff);
 #endif
-        if (L->pulse % RATE_PULSES[L->rate] == 0){
+        if (L->pulse % RATE_PULSES[L->rate] == 0 && L->pulse != L->last_step_pulse){
+            L->last_step_pulse=L->pulse;
             int trigMix=L->trig_mix;
             int corrupt1=L->s[0].corrupt, range1=L->s[0].cv_range, length1=L->s[0].length;
             int corrupt2=L->s[1].corrupt, range2=L->s[1].cv_range, length2=L->s[1].length;

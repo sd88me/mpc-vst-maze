@@ -38,7 +38,16 @@ struct TransportGrid {
         was_playing = playing;
         if (!playing) return;
 
+        /* MPC Live III (OS 3.11) reports the loop end a hair past the bar line at some tempos (a 4-bar loop at 138 BPM / 44.1 kHz:
+         * cycleEndPos = 16.000020). The look-ahead then sent the pulse ON the loop end (384, a step) before wrapping to the loop
+         * start (0, a step again): one step too many on every loop. A loop edge within 0.002 beat of a pulse is that pulse. */
+        loop_start = snap(loop_start);
+        loop_end = snap(loop_end);
+
         double blk = frames * (tempo > 0 ? tempo : 120.0) / (60.0 * (sample_rate > 0 ? sample_rate : 44100.0));
+        /* and a position reported on (or a hair past) that loop end is the loop start, not a locate out of the loop */
+        if (loop_end > loop_start + 0.25 && ppq >= loop_end && ppq < loop_end + 0.002)
+            ppq -= loop_end - loop_start;
         double start = sent_to, end = ppq + blk;
         /* ppq behind what was sent by less than a beat: block jitter (MPC's ppq wobbles up to 0.0009 beat) or a tempo change (the
          * host's ppq steps back a little then crawls on); hold the high-water mark, so nothing plays twice. By more: a wrap the
@@ -64,6 +73,10 @@ struct TransportGrid {
     }
 
 private:
+    static double snap(double x) {
+        double r = std::round(x * 24.0) / 24.0;
+        return std::fabs(x - r) < 0.002 ? r : x;
+    }
     template <class E>
     void pulses(E &e, double start, double end) {
         for (long m = (long)std::ceil(start * 24.0 - 1e-9); m / 24.0 < end - 1e-9; m++) {
